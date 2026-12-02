@@ -1,19 +1,35 @@
-SABRINA PERSONALIZADOS — APP DE PRECIFICAÇÃO (BASE MVP)
+# SABRINA PERSONALIZADOS — APP DE PRECIFICAÇÃO
 
-Este projeto é uma base funcional offline para Android (WebView), com:
-- Cadastro/editável de produtos e insumos
-- Cadastro de clientes
-- Orçamentos com histórico/status
-- Exportação de texto, JPG, impressão/PDF via tela de impressão
-- Backup JSON e restauração
-- Dados locais no aparelho
+Aplicativo Android para gerenciamento e precificação dos produtos da Sabrina Personalizados.
 
-COMO GERAR O APK
-1. Instale Android Studio (versão atual) no Windows.
-2. Abra Android Studio > Open > selecione esta pasta do projeto.
-3. Aguarde a sincronização Gradle.
-4. Se solicitar SDK, instale Android SDK Platform 35.
-5. Menu Build > Build Bundle(s) / APK(s) > Build APK(s).
-6. APK debug normalmente fica em app/build/outputs/apk/debug/app-debug.apk.
+## FUNCIONALIDADES
 
-OBSERVAÇÃO: este MVP é a primeira base operacional. Dados ficam no armazenamento local do WebView; faça backup JSON regularmente.
+- Cadastro e edição de produtos e insumos.
+- Cadastro de clientes.
+- Criação e gerenciamento de orçamentos.
+- Histórico e status dos orçamentos.
+- Exportação de orçamentos.
+- Impressão e geração de PDF.
+- Backup e restauração de dados em JSON.
+- Armazenamento local no aparelho.
+
+## COMO GERAR O APK PELO GITHUB
+
+A compilação é realizada automaticamente pelo GitHub Actions.
+
+1. Acesse a aba **Actions** do repositório.
+2. Selecione o workflow de compilação do APK.
+3. Aguarde a execução terminar com sucesso.
+4. Abra a execução concluída.
+5. Na seção **Artifacts**, baixe `Sabrina-Precificacao-APK`.
+6. Extraia o arquivo ZIP para obter o APK.
+
+## INSTALAÇÃO
+
+Instale o arquivo APK em um dispositivo Android compatível.
+
+## IMPORTANTE
+
+- Os dados ficam armazenados localmente no aparelho.
+- Faça backups periódicos para evitar perda de informações.
+- A compilação bem-sucedida não substitui os testes de funcionamento do aplicativo.
