@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sabrina Personalizados • Precificação</title>
+<style>
+:root{--sage:#78917b;--pink:#c99c9d;--cream:#f8f5f0;--ink:#34433a}*{box-sizing:border-box}
+body{margin:0;background:var(--cream);font:16px Arial,sans-serif;color:var(--ink)}header{background:var(--sage);color:white;padding:18px}
+header h1{font-size:20px;margin:0}header small{opacity:.9}nav{display:flex;gap:6px;flex-wrap:wrap;padding:10px;background:#e9e5df}
+button,.tab{border:0;border-radius:9px;padding:10px 12px;background:var(--sage);color:white;cursor:pointer}
+nav button{background:white;color:var(--ink)}nav button.active{background:var(--sage);color:white}
+main{padding:14px;max-width:900px;margin:auto}.panel{background:white;border-radius:14px;padding:15px;margin-bottom:14px;box-shadow:0 2px 8px #0001}
+input,select,textarea{width:100%;padding:10px;margin:6px 0;border:1px solid #ddd;border-radius:8px;background:white;color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}h2{font-size:18px;margin-top:0}
+.item{border-bottom:1px solid #eee;padding:10px 0}small{color:#657568}.danger{background:#a44}.light{background:#eee;color:var(--ink)}.hidden{display:none}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.price{font-weight:bold;color:#55765d}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:7px;border-bottom:1px solid #ddd}
+</style></head><body>
+<header><h1>Sabrina Personalizados</h1><small>Precificação • Produtos • Clientes • Orçamentos</small></header>
+<nav id="nav"></nav><main id="app"></main>
+<script>
+const tabs=['Resumo','Produtos','Insumos','Clientes','Orçamentos','Configurações'];
+let db=JSON.parse(localStorage.getItem('sp_price_db')||'null')||{
+products:[
+{name:'Caderno personalizado',category:'Cadernos',variation:'15 anos • 50 folhas',price:72.90},
+{name:'Caderno personalizado',category:'Cadernos',variation:'15 anos • 80 folhas',price:79.98},
+{name:'Caderno personalizado',category:'Cadernos',variation:'15 anos • 100 folhas',price:86.45},
+{name:'Caixa Milk',category:'Festa',variation:'unidade',price:3.10},
+{name:'Caixa Sushi',category:'Festa',variation:'unidade',price:3.10},
+{name:'Caixa Cubo',category:'Festa',variation:'unidade',price:2.50},
+{name:'Caixa Pirâmide / Cone',category:'Festa',variation:'unidade',price:2.90},
+{name:'Caixa Bala',category:'Festa',variation:'unidade',price:2.90},
+{name:'Porta-Bis',category:'Festa',variation:'envelope • sem chocolate',price:0.90},
+{name:'Adesivo 5×5',category:'Etiquetas',variation:'mínimo 20 unidades',price:0.50},
+{name:'Tag 9×5',category:'Etiquetas',variation:'mínimo 12 unidades',price:0.83},
+{name:'Bloco A5',category:'Blocos',variation:'editável',price:0},
+{name:'Bloco A6',category:'Blocos',variation:'editável',price:0},
+{name:'Bloco 10×10',category:'Blocos',variation:'editável',price:0},
+{name:'Bloco 7×9',category:'Blocos',variation:'editável',price:0},
+{name:'Agenda personalizada',category:'Agendas',variation:'editável',price:0},
+{name:'Planner personalizado',category:'Planners',variation:'editável',price:0},
+{name:'Livro de colorir',category:'Livros',variation:'editável',price:0},
+{name:'Devocional',category:'Publicações',variation:'editável',price:0},
+{name:'Apostila',category:'Publicações',variation:'editável',price:0},
+{name:'Calendário A4',category:'Calendários',variation:'editável',price:0},
+{name:'Calendário triangular',category:'Calendários',variation:'editável',price:0}
+],materials:[
+{name:'Offset 75g (folha)',unit:'folha',cost:0.066},
+{name:'Offset 90g (folha)',unit:'folha',cost:0.090},
+{name:'Offset 180g',unit:'folha',cost:0},
+{name:'Fotográfico 180g',unit:'folha',cost:0},
+{name:'Fotográfico adesivo 108/115g',unit:'folha',cost:0.409},
+{name:'Roller/Holler A3 1,9mm',unit:'folha',cost:1.96},
+{name:'Roller/Holler 16×22 1,9mm',unit:'folha',cost:0},
+{name:'Wire-O 2×1 • 3/4',unit:'unidade',cost:1.25},
+{name:'Wire-O 2×1 • 1 1/8',unit:'unidade',cost:4.10},
+{name:'Wire-O 2×1 • 1 1/4',unit:'unidade',cost:4.40},
+{name:'Impressão (por face)',unit:'face',cost:0.08},
+{name:'Laço',unit:'unidade',cost:0.50},
+{name:'Manutenção de equipamento',unit:'rateio',cost:0}
+],clients:[],quotes:[],settings:{multiplier:1.4,notes:'Impressão jato de tinta • corte manual • produto artesanal\\nFrete não incluso • prazo padrão: 10 dias úteis\\nPagamento via Pix'}}
+};
+function save(){localStorage.setItem('sp_price_db',JSON.stringify(db))}
+let page='Resumo'; const nav=document.getElementById('nav'),app=document.getElementById('app');
+function money(v){return 'R$ '+Number(v||0).toFixed(2).replace('.',',')}
+function render(){nav.innerHTML=tabs.map(t=>`<button class="${page===t?'active':''}" onclick="page='${t}';render()">${t}</button>`).join('');
+if(page==='Resumo') app.innerHTML=`<div class="panel"><h2>Painel</h2><div class="grid"><div><b>${db.products.length}</b><br><small>Produtos</small></div><div><b>${db.clients.length}</b><br><small>Clientes</small></div><div><b>${db.quotes.length}</b><br><small>Orçamentos</small></div></div><p>Crie produtos, cadastre clientes e monte orçamentos. Todos os dados ficam armazenados neste aparelho.</p><div class="actions"><button onclick="page='Orçamentos';render()">Novo orçamento</button><button class="light" onclick="backup()">Exportar backup</button><label class="tab light">Importar backup<input type=file accept=.json onchange="restore(this)" hidden></label></div></div>`;
+if(page==='Produtos') productsPage();
+if(page==='Insumos') materialsPage();
+if(page==='Clientes') clientsPage();
+if(page==='Orçamentos') quotesPage();
+if(page==='Configurações') settingsPage();}
+function productsPage(){app.innerHTML=`<div class=panel><h2>Produtos</h2><div class=grid><input id=pname placeholder="Produto"><input id=pcat placeholder="Categoria"><input id=pvar placeholder="Variação"><input id=pprice type=number step=.01 placeholder="Preço de referência"></div><button onclick="addProduct()">Adicionar produto</button><div id=list>${db.products.map((p,i)=>`<div class=item><b>${p.name}</b> — ${p.category}<br><small>${p.variation||''}</small><br><span class=price>${money(p.price)}</span> <button class=light onclick="editProduct(${i})">Editar</button> <button class=danger onclick="delProduct(${i})">Excluir</button></div>`).join('')}</div></div>`}
+function addProduct(){db.products.push({name:pname.value,category:pcat.value,variation:pvar.value,price:Number(pprice.value||0)});save();render()}
+function editProduct(i){let p=db.products[i];let n=prompt('Nome',p.name);if(n===null)return;let c=prompt('Categoria',p.category);let v=prompt('Variação',p.variation);let pr=prompt('Preço',p.price);Object.assign(p,{name:n,category:c,variation:v,price:Number(pr||0)});save();render()}
+function delProduct(i){if(confirm('Excluir produto?')){db.products.splice(i,1);save();render()}}
+function materialsPage(){app.innerHTML=`<div class=panel><h2>Insumos</h2><div class=grid><input id=mname placeholder="Material"><input id=munit placeholder="Unidade"><input id=mcost type=number step=.001 placeholder="Custo unitário"></div><button onclick="addMaterial()">Adicionar insumo</button>${db.materials.map((m,i)=>`<div class=item><b>${m.name}</b> (${m.unit}) — ${money(m.cost)} <button class=light onclick="editMaterial(${i})">Editar</button><button class=danger onclick="delMaterial(${i})">Excluir</button></div>`).join('')}</div>`}
+function addMaterial(){db.materials.push({name:mname.value,unit:munit.value,cost:Number(mcost.value||0)});save();render()}
+function editMaterial(i){let m=db.materials[i];let n=prompt('Material',m.name);if(n===null)return;m.name=n;m.unit=prompt('Unidade',m.unit)||m.unit;m.cost=Number(prompt('Custo unitário',m.cost)||m.cost);save();render()}
+function delMaterial(i){if(confirm('Excluir insumo?')){db.materials.splice(i,1);save();render()}}
+function clientsPage(){app.innerHTML=`<div class=panel><h2>Clientes</h2><div class=grid><input id=cname placeholder="Nome"><input id=phone placeholder="Telefone / WhatsApp"><input id=email placeholder="E-mail"><input id=address placeholder="Endereço (opcional)"></div><button onclick="addClient()">Salvar cliente</button>${db.clients.map((c,i)=>`<div class=item><b>${c.name}</b><br>${c.phone||''} • ${c.email||''}<br><small>${c.address||''}</small><button class=light onclick="editClient(${i})">Editar</button><button class=danger onclick="delClient(${i})">Excluir</button></div>`).join('')}</div>`}
+function addClient(){db.clients.push({name:cname.value,phone:phone.value,email:email.value,address:address.value});save();render()}
+function editClient(i){let c=db.clients[i];c.name=prompt('Nome',c.name)||c.name;c.phone=prompt('Telefone',c.phone)||c.phone;c.email=prompt('E-mail',c.email)||c.email;c.address=prompt('Endereço',c.address)||c.address;save();render()}
+function delClient(i){if(confirm('Excluir cliente?')){db.clients.splice(i,1);save();render()}}
+function quotesPage(){app.innerHTML=`<div class=panel><h2>Novo orçamento</h2><div class=grid><select id=qclient><option value="">Cliente (opcional)</option>${db.clients.map((c,i)=>`<option value="${i}">${c.name}</option>`).join('')}</select><select id=qprod>${db.products.map((p,i)=>`<option value="${i}">${p.name} • ${p.variation} • ${money(p.price)}</option>`).join('')}</select><input id=qqty type=number min=1 value=1 placeholder=Quantidade><input id=qprice type=number step=.01 placeholder="Preço unitário (ajustável)"></div><button onclick="addQuoteItem()">Adicionar item</button><div id=qitems></div><textarea id=qnote placeholder="Observações deste orçamento"></textarea><button onclick="saveQuote()">Salvar orçamento</button></div><div class=panel><h2>Histórico</h2>${db.quotes.map((q,i)=>`<div class=item><b>${q.number}</b> • ${q.clientName||'Cliente não identificado'} • ${money(q.total)}<br><small>${q.date} • ${q.status}</small><div class=actions><button onclick="shareText(${i})">Texto</button><button onclick="shareJpg(${i})">JPG</button><button class=light onclick="printQuote(${i})">PDF / imprimir</button><button class=light onclick="statusQuote(${i})">Status</button><button class=danger onclick="delQuote(${i})">Excluir</button></div></div>`).join('')}</div>`;qitems=[];drawItems()}
+let qitems=[];
+function addQuoteItem(){let p=db.products[Number(qprod.value)],price=Number(qprice.value||p.price);qitems.push({name:p.name,variation:p.variation,price,qty:Number(qqty.value||1)});drawItems()}
+function drawItems(){let el=document.getElementById('qitems');if(el)el.innerHTML=qitems.map((it,i)=>`<div class=item>${it.qty} × ${it.name} ${it.variation} • ${money(it.price)} = <b>${money(it.qty*it.price)}</b> <button class=danger onclick="qitems.splice(${i},1);drawItems()">Remover</button></div>`).join('')+`<b>Total: ${money(qitems.reduce((s,x)=>s+x.qty*x.price,0))}</b>`}
+function saveQuote(){if(!qitems.length){alert('Adicione pelo menos um item.');return}let cl=qclient.value!==''?db.clients[Number(qclient.value)]:null;let q={number:'SP-'+Date.now().toString().slice(-7),date:new Date().toLocaleDateString('pt-BR'),clientName:cl?.name||'',clientPhone:cl?.phone||'',items:qitems,total:qitems.reduce((s,x)=>s+x.qty*x.price,0),note:qnote.value,status:'Pendente',notes:db.settings.notes};db.quotes.unshift(q);save();render()}
+function quoteText(q){return `SABRINA PERSONALIZADOS\\nORÇAMENTO ${q.number}\\n${q.date}\\nCliente: ${q.clientName||'—'} ${q.clientPhone||''}\\n\\n${q.items.map(x=>`${x.qty} × ${x.name} ${x.variation||''} — ${money(x.price)} / un. = ${money(x.qty*x.price)}`).join('\\n')}\\n\\nTOTAL: ${money(q.total)}\\n\\n${q.note||''}\\n\\n${q.notes||''}`}
+function shareText(i){let t=quoteText(db.quotes[i]);if(window.Android&&Android.shareText)Android.shareText(t);else{navigator.clipboard?.writeText(t);alert('Texto copiado (se disponível).')}} 
+function printQuote(i){let q=db.quotes[i];let w=window.open('','_blank');if(!w){alert('Permita a abertura da janela para imprimir/exportar PDF.');return}w.document.write(`<html><body style="font-family:Arial;padding:30px;white-space:pre-wrap">${quoteText(q)}</body><script>window.onload=()=>window.print()<\/script></html>`);w.document.close()}
+function shareJpg(i){let q=db.quotes[i],c=document.createElement('canvas');c.width=900;c.height=1200;let ctx=c.getContext('2d');ctx.fillStyle='#f8f5f0';ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle='#78917b';ctx.fillRect(0,0,900,150);ctx.fillStyle='white';ctx.font='bold 40px Arial';ctx.fillText('Sabrina Personalizados',50,80);ctx.font='24px Arial';ctx.fillText('Orçamento '+q.number,50,120);ctx.fillStyle='#34433a';ctx.font='28px Arial';let y=220;ctx.fillText('Cliente: '+(q.clientName||'—'),50,y);y+=70;ctx.font='24px Arial';q.items.forEach(it=>{ctx.fillText(`${it.qty} x ${it.name} ${it.variation||''}`,50,y);ctx.fillText(money(it.qty*it.price),650,y);y+=50;if(y>850)y=850});ctx.font='bold 34px Arial';ctx.fillText('TOTAL: '+money(q.total),50,y+70);ctx.font='20px Arial';let note=(q.note||'')+'\\n'+(q.notes||'');note.split('\\n').forEach(l=>{y+=32;ctx.fillText(l.substring(0,75),50,y+130)});let a=document.createElement('a');a.download=q.number+'.jpg';a.href=c.toDataURL('image/jpeg',.92);a.click()}
+function statusQuote(i){db.quotes[i].status=prompt('Status: Pendente, Aprovado, Recusado ou Concluído',db.quotes[i].status)||db.quotes[i].status;save();render()}
+function delQuote(i){if(confirm('Excluir orçamento?')){db.quotes.splice(i,1);save();render()}}
+function settingsPage(){app.innerHTML=`<div class=panel><h2>Configurações</h2><label>Multiplicador padrão</label><input id=mult type=number step=.01 value="${db.settings.multiplier}"><label>Observações padrão</label><textarea id=notes>${db.settings.notes}</textarea><button onclick="db.settings.multiplier=Number(mult.value||1);db.settings.notes=notes.value;save();alert('Configurações salvas')">Salvar</button><hr><button class=light onclick="backup()">Exportar backup JSON</button><label class="tab light">Restaurar backup<input type=file accept=.json onchange="restore(this)" hidden></label></div>`}
+function backup(){let b=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='sabrina_precificacao_backup.json';a.click()}
+function restore(input){let f=input.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{db=JSON.parse(r.result);save();render();alert('Backup restaurado')}catch(e){alert('Arquivo inválido')}};r.readAsText(f)}
+render();
+</script></body></html>
